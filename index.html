@@ -8,11 +8,22 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Ícones FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Biblioteca para Exportar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         .bg-bosch-blue { background-color: #002B49; }
         .text-bosch-blue { color: #002B49; }
         .bg-bosch-red { background-color: #E20015; }
         .border-bosch-red { border-color: #E20015; }
+        
+        /* Regras adicionais rigorosas para evitar o corte de linhas na exportação PDF */
+        table { page-break-inside: auto; }
+        tr { 
+            page-break-inside: avoid !important; 
+            break-inside: avoid-page !important; 
+        }
+        thead { display: table-header-group; }
+        tfoot { display: table-footer-group; }
     </style>
 </head>
 <body class="bg-gray-100 font-sans min-h-screen">
@@ -35,12 +46,10 @@
             <form id="form-login" class="space-y-4">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">E-mail</label>
-                    <!-- NOTA: Para maior segurança no futuro, remova o value="autochevron@hotmail.com" -->
                     <input type="email" id="login-email" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none" placeholder="Digite o e-mail">
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">Senha</label>
-                    <!-- NOTA: Para maior segurança no futuro, remova o value="Chevrolat1" -->
                     <input type="password" id="login-senha" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none" placeholder="Digite a senha">
                 </div>
 
@@ -157,18 +166,69 @@
             </div>
         </div>
 
+        <!-- ÁREA DE FILTROS -->
+        <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-gray-400 mb-6">
+            <h3 class="text-sm font-bold text-gray-800 mb-3"><i class="fas fa-filter mr-2"></i>Filtros e Relatórios</h3>
+            <div class="flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Data Início</label>
+                    <input type="date" id="filtro-data-inicio" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Data Fim</label>
+                    <input type="date" id="filtro-data-fim" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="flex-1 min-w-[180px]">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Fornecedor</label>
+                    <input type="text" id="filtro-fornecedor" placeholder="Ex: Fortlub" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none uppercase">
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Status</label>
+                    <select id="filtro-status" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none bg-white">
+                        <option value="todos">Todos</option>
+                        <option value="pendente">Pendentes</option>
+                        <option value="concluido">Concluídos</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 mt-2 md:mt-0">
+                    <button onclick="aplicarFiltros()" class="bg-bosch-blue hover:bg-blue-900 text-white font-bold py-2 px-4 rounded transition shadow text-sm">
+                        <i class="fas fa-search mr-1"></i> Filtrar
+                    </button>
+                    <button onclick="limparFiltros()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded transition shadow text-sm">
+                        <i class="fas fa-eraser mr-1"></i> Limpar
+                    </button>
+                </div>
+            </div>
+        </div>
+
         <!-- ÁREA DA TABELA: ACOMPANHAMENTO -->
         <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-gray-400">
             <div class="flex flex-col md:flex-row justify-between md:items-center mb-4 border-b pb-2">
                 <h2 class="text-lg font-bold text-gray-800 mb-2 md:mb-0"><i class="fas fa-list-check mr-2"></i>Acompanhamento</h2>
-                <div class="text-sm flex flex-wrap items-center gap-3">
-                    <div><span class="inline-block w-3 h-3 bg-yellow-400 rounded-full mr-1"></span> Pendente</div>
-                    <div><span class="inline-block w-3 h-3 bg-red-500 rounded-full mr-1 animate-pulse"></span> +20 Dias (Atraso)</div>
-                    <div><span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1"></span> Concluído</div>
+                
+                <div class="flex flex-col sm:flex-row items-center gap-4">
+                    <div class="text-sm flex flex-wrap items-center gap-3">
+                        <div><span class="inline-block w-3 h-3 bg-yellow-400 rounded-full mr-1"></span> Pendente</div>
+                        <div><span class="inline-block w-3 h-3 bg-red-500 rounded-full mr-1 animate-pulse"></span> +20 Dias (Atraso)</div>
+                        <div><span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1"></span> Concluído</div>
+                    </div>
+                    <!-- BOTÃO EXPORTAR PDF -->
+                    <button onclick="exportarPDF()" class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold py-1.5 px-3 rounded transition shadow flex items-center">
+                        <i class="fas fa-file-pdf mr-2"></i> Exportar PDF
+                    </button>
                 </div>
             </div>
 
-            <div class="overflow-x-auto">
+            <!-- CONTAINER PARA O PDF -->
+            <div id="area-tabela" class="overflow-x-auto bg-white p-2">
+                
+                <!-- Cabeçalho visível apenas no PDF -->
+                <div id="cabecalho-pdf" class="hidden mb-4 border-b-2 border-bosch-blue pb-2">
+                    <h2 class="text-2xl font-bold text-bosch-blue"><i class="fas fa-car-wrench mr-2"></i> Chevron Bosch Car Service</h2>
+                    <p class="text-gray-600 font-bold" id="titulo-relatorio-pdf">Relatório de Devoluções e Garantias</p>
+                    <p class="text-sm text-gray-500" id="data-relatorio-pdf"></p>
+                </div>
+
                 <table class="min-w-full bg-white text-sm">
                     <thead class="bg-gray-100 text-gray-600">
                         <tr>
@@ -178,29 +238,35 @@
                             <th class="py-2 px-3 text-left">Produtos</th>
                             <th class="py-2 px-3 text-right">Valor Total</th>
                             <th class="py-2 px-3 text-center">Status</th>
-                            <th class="py-2 px-3 text-center">Ações</th>
+                            <th class="py-2 px-3 text-center coluna-acoes">Ações</th>
                         </tr>
                     </thead>
                     <tbody id="tabela-corpo" class="divide-y divide-gray-200">
                         <!-- Os dados serão inseridos aqui pelo JavaScript -->
                     </tbody>
+                    <tfoot id="tabela-rodape" class="bg-gray-50 font-bold text-gray-800 border-t-2 border-gray-300">
+                        <tr>
+                            <td colspan="4" class="py-3 px-3 text-right text-lg">Total do Relatório:</td>
+                            <td class="py-3 px-3 text-right text-lg text-bosch-blue" id="total-geral-rodape">R$ 0,00</td>
+                            <td colspan="2" class="coluna-acoes"></td>
+                        </tr>
+                    </tfoot>
                 </table>
                 
                 <div id="empty-state" class="text-center py-10 text-gray-500 hidden">
                     <i class="fas fa-clipboard-list text-4xl mb-3 text-gray-300"></i>
-                    <p>Nenhum processo registrado no momento.</p>
+                    <p>Nenhum processo encontrado.</p>
                 </div>
             </div>
         </div>
     </main>
 
     <!-- Importação do Firebase (Versão Modular v11) -->
-    <!-- Importação do Firebase (Versão Modular v11) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         // Importando Auth para o Login (Agora com funções de persistência)
         import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        // Importando Realtime Database (em vez do Firestore)
+        // Importando Realtime Database
         import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // ==========================================
@@ -218,7 +284,7 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getDatabase(app); // Usando Realtime Database
+        const db = getDatabase(app); 
 
         // Referências do DOM
         const loadingScreen = document.getElementById('loading-screen');
@@ -234,8 +300,10 @@
         const formDevolucao = document.getElementById('form-devolucao');
         const tabelaCorpo = document.getElementById('tabela-corpo');
         const emptyState = document.getElementById('empty-state');
+        const totalGeralRodape = document.getElementById('total-geral-rodape');
         
         let currentUser = null;
+        window.dadosGlobais = []; // Guarda todos os dados vindos do banco para podermos filtrar
 
         // Ajusta a data do formulário para o dia de hoje por padrão
         document.getElementById('data_registro').valueAsDate = new Date();
@@ -244,7 +312,6 @@
         // 2. SISTEMA DE AUTENTICAÇÃO (LOGIN / LOGOUT)
         // ==========================================
 
-        // Fazer Login
         formLogin.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('login-email').value;
@@ -257,12 +324,9 @@
             loginError.classList.add('hidden');
 
             try {
-                // Configura a persistência baseada na escolha do usuário (Lembrar senha)
                 const tipoPersistencia = lembrarSenha ? browserLocalPersistence : browserSessionPersistence;
                 await setPersistence(auth, tipoPersistencia);
-
                 await signInWithEmailAndPassword(auth, email, senha);
-                // O onAuthStateChanged vai capturar o sucesso
             } catch (error) {
                 console.error("Erro no login:", error);
                 loginError.textContent = "Erro: E-mail ou senha incorretos.";
@@ -272,41 +336,30 @@
             }
         });
 
-        // Fazer Logout (Sair)
         btnLogout.addEventListener('click', async () => {
-            try {
-                await signOut(auth);
-            } catch (error) {
-                console.error("Erro ao sair:", error);
-            }
+            try { await signOut(auth); } catch (error) { console.error("Erro ao sair:", error); }
         });
 
-        // Escuta as mudanças de estado (Logado vs Deslogado)
         onAuthStateChanged(auth, (user) => {
-            loadingScreen.classList.add('hidden'); // Esconde tela de loading inicial
+            loadingScreen.classList.add('hidden'); 
 
             if (user) {
-                // Utilizador Logado
                 currentUser = user;
                 userInfo.textContent = `Logado como: ${user.email}`;
                 
-                // Troca as telas
                 loginScreen.classList.add('hidden');
                 mainNav.classList.remove('hidden');
                 appContent.classList.remove('hidden');
                 
-                // Inicia o carregamento dos dados do banco
                 carregarDevolucoes();
             } else {
-                // Utilizador Deslogado
                 currentUser = null;
+                window.dadosGlobais = [];
                 
-                // Mostra login, esconde app
                 loginScreen.classList.remove('hidden');
                 mainNav.classList.add('hidden');
                 appContent.classList.add('hidden');
                 
-                // Restaura botão de login
                 const btnSubmit = formLogin.querySelector('button');
                 btnSubmit.innerHTML = 'Entrar no Sistema';
                 btnSubmit.disabled = false;
@@ -314,20 +367,14 @@
         });
 
         // ==========================================
-        // 3. COMUNICAÇÃO COM REALTIME DATABASE
+        // 3. COMUNICAÇÃO COM REALTIME DATABASE E FILTROS
         // ==========================================
         
-        // Pasta principal no banco de dados onde salvaremos tudo
         const dbPath = 'devolucoes';
 
-        // ==========================================
-        // LÓGICA DO FORMULÁRIO (MINIMIZAR E MULTI-PEÇAS)
-        // ==========================================
-        
         const formContainer = document.getElementById('form-container');
         const toggleFormIcon = document.getElementById('toggle-form-icon');
         
-        // Alternar visualização do formulário
         document.getElementById('toggle-form-btn').addEventListener('click', () => {
             formContainer.classList.toggle('hidden');
             toggleFormIcon.classList.toggle('rotate-180');
@@ -337,7 +384,6 @@
         const btnAddPeca = document.getElementById('btn-add-peca');
         const valorTotalDisplay = document.getElementById('valor-total-display');
 
-        // Função para somar todas as peças da lista
         const calcularTotal = () => {
             let total = 0;
             document.querySelectorAll('.peca-item').forEach(row => {
@@ -349,10 +395,8 @@
             return total;
         };
 
-        // Recalcular total sempre que digitar
         listaPecas.addEventListener('input', calcularTotal);
 
-        // Adicionar nova linha de peça
         btnAddPeca.addEventListener('click', () => {
             const div = document.createElement('div');
             div.className = "grid grid-cols-12 gap-2 peca-item items-center mt-2 pt-2 border-t border-gray-200 border-dashed";
@@ -371,7 +415,6 @@
                 </div>
             `;
             
-            // Lógica para o botão de lixeira apagar a linha e recalcular
             div.querySelector('.btn-remover').addEventListener('click', () => {
                 div.remove();
                 calcularTotal();
@@ -380,12 +423,10 @@
             listaPecas.appendChild(div);
         });
 
-        // FUNÇÃO A: SALVAR NOVA DEVOLUÇÃO / GARANTIA
         formDevolucao.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
 
-            // Extrair array de peças preenchidas no formulário
             const pecasArr = [];
             document.querySelectorAll('.peca-item').forEach(row => {
                 pecasArr.push({
@@ -413,27 +454,24 @@
                     data_registro: document.getElementById('data_registro').value,
                     nf_compra: document.getElementById('nf_compra').value,
                     nf_devolucao: document.getElementById('nf_devolucao').value,
-                    pecas: pecasArr,       // Salva a lista inteira de peças
-                    valor: totalFinal,     // Salva o valor total calculado
+                    pecas: pecasArr,       
+                    valor: totalFinal,     
                     observacoes: document.getElementById('observacoes').value,
                     status: 'pendente',
                     timestamp: new Date().toISOString()
                 };
 
-                // Push gera um ID único automático no Realtime Database
                 const devolucoesRef = ref(db, dbPath);
                 await push(devolucoesRef, novaDevolucao);
                 
                 formDevolucao.reset();
                 document.getElementById('data_registro').valueAsDate = new Date();
                 
-                // Reseta visualmente a lista de peças (deixando apenas o campo primário)
                 const primeiraLinha = listaPecas.firstElementChild;
                 listaPecas.innerHTML = '';
                 listaPecas.appendChild(primeiraLinha);
                 calcularTotal();
 
-                // Recolhe o formulário para facilitar visualização da tabela
                 formContainer.classList.add('hidden');
                 toggleFormIcon.classList.remove('rotate-180');
                 
@@ -446,62 +484,121 @@
             }
         });
 
-        // FUNÇÃO B: CARREGAR DADOS EM TEMPO REAL
         const carregarDevolucoes = () => {
             if (!currentUser) return;
 
             const devolucoesRef = ref(db, dbPath);
             
-            // onValue escuta o Realtime Database constantemente
             onValue(devolucoesRef, (snapshot) => {
                 const devolucoes = [];
                 
-                // Lê cada item retornado
                 snapshot.forEach((childSnapshot) => {
                     devolucoes.push({
-                        id: childSnapshot.key, // O ID único gerado pelo push()
-                        ...childSnapshot.val() // Os dados
+                        id: childSnapshot.key,
+                        ...childSnapshot.val()
                     });
                 });
 
-                // Ordena: 1º Pendentes ficam acima dos Concluídos. 2º Mais recentes primeiro.
-                devolucoes.sort((a, b) => {
-                    if (a.status === 'pendente' && b.status === 'concluido') return -1;
-                    if (a.status === 'concluido' && b.status === 'pendente') return 1;
-                    return new Date(b.data_registro) - new Date(a.data_registro);
-                });
+                // Atualiza a variável global com todos os dados puros do banco
+                window.dadosGlobais = devolucoes;
+                
+                // Aplica os filtros atuais da tela (se houver) e renderiza a tabela
+                window.aplicarFiltros();
 
-                renderizarTabela(devolucoes);
             }, (error) => {
                 console.error("Erro ao buscar dados:", error);
             });
         };
 
-        // FUNÇÃO C: ATUALIZAR STATUS
+        // LÓGICA DE FILTROS
+        window.aplicarFiltros = () => {
+            const dataInicio = document.getElementById('filtro-data-inicio').value;
+            const dataFim = document.getElementById('filtro-data-fim').value;
+            const fornecedor = document.getElementById('filtro-fornecedor').value.toUpperCase();
+            const status = document.getElementById('filtro-status').value;
+
+            // Filtragem
+            let dadosFiltrados = window.dadosGlobais.filter(item => {
+                let passarFiltro = true;
+
+                if (dataInicio && item.data_registro < dataInicio) passarFiltro = false;
+                if (dataFim && item.data_registro > dataFim) passarFiltro = false;
+                if (fornecedor && !item.fornecedor.includes(fornecedor)) passarFiltro = false;
+                if (status !== 'todos' && item.status !== status) passarFiltro = false;
+
+                return passarFiltro;
+            });
+
+            // Ordenação (Pendente primeiro, depois mais recentes)
+            dadosFiltrados.sort((a, b) => {
+                if (a.status === 'pendente' && b.status === 'concluido') return -1;
+                if (a.status === 'concluido' && b.status === 'pendente') return 1;
+                return new Date(b.data_registro) - new Date(a.data_registro);
+            });
+
+            renderizarTabela(dadosFiltrados);
+        };
+
+        window.limparFiltros = () => {
+            document.getElementById('filtro-data-inicio').value = '';
+            document.getElementById('filtro-data-fim').value = '';
+            document.getElementById('filtro-fornecedor').value = '';
+            document.getElementById('filtro-status').value = 'todos';
+            window.aplicarFiltros();
+        };
+
         window.alternarStatus = async (id, statusAtual) => {
             if (!currentUser) return;
             const novoStatus = statusAtual === 'pendente' ? 'concluido' : 'pendente';
-            
             try {
                 const itemRef = ref(db, `${dbPath}/${id}`);
                 await update(itemRef, { status: novoStatus });
-            } catch (error) {
-                console.error("Erro ao atualizar status:", error);
-            }
+            } catch (error) { console.error("Erro ao atualizar status:", error); }
         };
 
-        // FUNÇÃO D: DELETAR REGISTRO
         window.deletarRegistro = async (id) => {
             if (!currentUser) return;
-            
             if(confirm("Tem certeza que deseja apagar este registro?")) {
                 try {
                     const itemRef = ref(db, `${dbPath}/${id}`);
                     await remove(itemRef);
-                } catch (error) {
-                    console.error("Erro ao deletar:", error);
-                }
+                } catch (error) { console.error("Erro ao deletar:", error); }
             }
+        };
+
+        // EXPORTAR PDF
+        window.exportarPDF = () => {
+            // Prepara cabeçalho do PDF com data de extração
+            document.getElementById('cabecalho-pdf').classList.remove('hidden');
+            const dataHoje = new Date().toLocaleString('pt-BR');
+            document.getElementById('data-relatorio-pdf').innerText = `Relatório gerado em: ${dataHoje}`;
+
+            // Oculta a coluna de Ações (botões) para não sair na impressão
+            const colunasAcoes = document.querySelectorAll('.coluna-acoes');
+            colunasAcoes.forEach(el => el.style.display = 'none');
+
+            // Captura a tabela filtrada
+            const elemento = document.getElementById('area-tabela');
+            
+            // Remove temporariamente a rolagem para evitar erros de corte no PDF
+            elemento.classList.remove('overflow-x-auto');
+            
+            const opt = {
+                margin:       [10, 10, 15, 10], // Margens: topo, esquerda, fundo, direita
+                filename:     `Relatorio_Chevron_${new Date().toISOString().split('T')[0]}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, scrollY: 0 },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                // Configuração dupla de CSS + Legacy para impedir quebra no meio da tag <tr>
+                pagebreak:    { mode: ['css', 'legacy'], avoid: 'tr' }
+            };
+
+            // Gera o PDF e depois devolve a tela ao normal
+            html2pdf().set(opt).from(elemento).save().then(() => {
+                document.getElementById('cabecalho-pdf').classList.add('hidden');
+                colunasAcoes.forEach(el => el.style.display = ''); // Restaura as colunas
+                elemento.classList.add('overflow-x-auto'); // Restaura a rolagem
+            });
         };
 
         // ==========================================
@@ -509,15 +606,17 @@
         // ==========================================
         const renderizarTabela = (devolucoes) => {
             tabelaCorpo.innerHTML = '';
+            let somaTotal = 0; // Para o rodapé da tabela (e PDF)
             
             if (devolucoes.length === 0) {
                 emptyState.classList.remove('hidden');
+                document.getElementById('tabela-rodape').classList.add('hidden');
                 return;
             }
             
             emptyState.classList.add('hidden');
+            document.getElementById('tabela-rodape').classList.remove('hidden');
 
-            // Preparar a data de hoje sem horas para cálculo exato de dias
             const hoje = new Date();
             hoje.setHours(0, 0, 0, 0);
 
@@ -525,17 +624,18 @@
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-gray-50 transition border-b";
                 
-                // Formatação da Data
+                // Reforço direto no elemento HTML para garantir a não quebra de página
+                tr.style.pageBreakInside = "avoid";
+                
                 const [ano, mes, dia] = item.data_registro.split('-');
                 const dataFormatada = `${dia}/${mes}/${ano}`;
                 
-                // Formatação do Valor Total
                 const valorGeral = item.valor || 0;
+                somaTotal += valorGeral;
                 const valorFormatado = valorGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
                 const isPendente = item.status === 'pendente';
                 
-                // Lógica do Alerta (+ de 20 dias)
                 const dataReg = new Date(item.data_registro);
                 dataReg.setHours(0, 0, 0, 0);
                 const diffTime = Math.abs(hoje - dataReg);
@@ -546,7 +646,6 @@
                     alertaHtml = `<div class="mt-2 text-xs font-bold text-red-700 bg-red-100 px-2 py-1 rounded border border-red-300 inline-block animate-pulse"><i class="fas fa-exclamation-triangle"></i> +20 Dias (${diffDays}d)</div>`;
                 }
 
-                // Identificador visual de Devolução vs Garantia
                 const tipoProcesso = item.tipo_processo || 'Devolução';
                 const badgeTipo = tipoProcesso === 'Garantia' 
                     ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">${tipoProcesso}</span>` 
@@ -556,10 +655,8 @@
                     ? `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded border border-yellow-300 shadow-sm">Pendente</span>`
                     : `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-300 shadow-sm">Concluído</span>`;
 
-                // Notas concluídas ficam ligeiramente mais opacas para destaque das pendentes
                 const trClass = isPendente ? 'bg-white' : 'opacity-70 bg-gray-50';
 
-                // Renderiza a lista de peças ou usa fallback antigo (retrocompatibilidade caso haja notas antigas)
                 let pecasHtml = '';
                 if (item.pecas && Array.isArray(item.pecas)) {
                     pecasHtml = `<ul class="space-y-1 text-xs">`;
@@ -591,7 +688,7 @@
                     </td>
                     <td class="py-3 px-3 align-top text-right font-bold text-gray-800 text-base ${trClass}">${valorFormatado}</td>
                     <td class="py-3 px-3 align-middle text-center ${trClass}">${statusBadge}</td>
-                    <td class="py-3 px-3 align-middle text-center ${trClass}">
+                    <td class="py-3 px-3 align-middle text-center coluna-acoes ${trClass}">
                         <button onclick="alternarStatus('${item.id}', '${item.status}')" class="text-blue-600 hover:text-blue-900 mx-1 p-1" title="Marcar como Concluído/Pendente">
                             <i class="fas ${isPendente ? 'fa-check-circle' : 'fa-undo'} text-lg"></i>
                         </button>
@@ -602,6 +699,9 @@
                 `;
                 tabelaCorpo.appendChild(tr);
             });
+
+            // Atualiza o rodapé com a soma total dos itens filtrados
+            totalGeralRodape.textContent = somaTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         };
 
     </script>
