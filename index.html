@@ -36,12 +36,17 @@
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">E-mail</label>
                     <!-- NOTA: Para maior segurança no futuro, remova o value="autochevron@hotmail.com" -->
-                    <input type="email" id="login-email" value="autochevron@hotmail.com" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none">
+                    <input type="email" id="login-email" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none" placeholder="Digite o e-mail">
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-1">Senha</label>
                     <!-- NOTA: Para maior segurança no futuro, remova o value="Chevrolat1" -->
-                    <input type="password" id="login-senha" value="Chevrolat1" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none">
+                    <input type="password" id="login-senha" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none" placeholder="Digite a senha">
+                </div>
+
+                <div class="flex items-center mt-2">
+                    <input type="checkbox" id="lembrar-senha" class="mr-2 h-4 w-4 text-bosch-blue focus:ring-bosch-blue border-gray-300 rounded cursor-pointer">
+                    <label for="lembrar-senha" class="text-sm font-medium text-gray-700 cursor-pointer">Manter-me conectado</label>
                 </div>
                 
                 <p id="login-error" class="text-red-500 text-sm hidden font-semibold text-center"></p>
@@ -70,14 +75,23 @@
     <!-- CONTEÚDO PRINCIPAL -->
     <main id="app-content" class="max-w-7xl mx-auto p-4 hidden">
         
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+        <!-- ÁREA DO FORMULÁRIO (MAXIMIZÁVEL/MINIMIZÁVEL) -->
+        <div class="bg-white rounded-lg shadow-md border-t-4 border-bosch-red mb-6 transition-all mt-4">
+            <div class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-50 rounded-t-lg" id="toggle-form-btn">
+                <h2 class="text-lg font-bold text-gray-800"><i class="fas fa-file-invoice mr-2"></i>Nova Nota (Devolução / Garantia)</h2>
+                <i class="fas fa-chevron-down text-gray-600 transition-transform duration-300 text-xl" id="toggle-form-icon"></i>
+            </div>
             
-            <!-- COLUNA ESQUERDA: FORMULÁRIO -->
-            <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-bosch-red h-fit">
-                <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Nova Devolução</h2>
-                
+            <div class="p-4 border-t border-gray-100 hidden" id="form-container">
                 <form id="form-devolucao" class="space-y-4">
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tipo de Processo</label>
+                            <select id="tipo_processo" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none bg-white">
+                                <option value="Devolução">Devolução</option>
+                                <option value="Garantia">Garantia</option>
+                            </select>
+                        </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Fornecedor (Ex: Fortlub)</label>
                             <input type="text" id="fornecedor" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none uppercase">
@@ -88,25 +102,46 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">NF Compra</label>
                             <input type="text" id="nf_compra" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">NF Devolução</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">NF Devolução / Garantia</label>
                             <input type="text" id="nf_devolucao" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-4">
-                        <div class="col-span-2">
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Produto (Descrição)</label>
-                            <input type="text" id="produto" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                    <!-- LISTA DE PEÇAS DINÂMICA -->
+                    <div class="border rounded p-3 bg-gray-50">
+                        <label class="block text-xs font-bold text-gray-700 mb-2">Peças / Produtos</label>
+                        
+                        <div id="lista-pecas" class="space-y-2 mb-3">
+                            <!-- Primeira peça obrigatória -->
+                            <div class="grid grid-cols-12 gap-2 peca-item items-center">
+                                <div class="col-span-12 md:col-span-6">
+                                    <input type="text" placeholder="Descrição do Produto" required class="desc w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                                </div>
+                                <div class="col-span-4 md:col-span-2">
+                                    <input type="number" placeholder="Qtd" min="1" value="1" required class="qtd w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                                </div>
+                                <div class="col-span-6 md:col-span-3">
+                                    <input type="number" placeholder="V. Unit (R$)" step="0.01" required class="vunit w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                                </div>
+                                <div class="col-span-2 md:col-span-1 text-center">
+                                    <button type="button" class="text-gray-400 cursor-not-allowed" disabled title="A primeira peça não pode ser removida"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
                         </div>
-                        <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Valor (R$)</label>
-                            <input type="number" id="valor" step="0.01" required class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+
+                        <div class="flex justify-between items-center border-t border-gray-200 pt-2 mt-2">
+                            <button type="button" id="btn-add-peca" class="text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-1 px-3 rounded transition shadow-sm">
+                                <i class="fas fa-plus-circle text-bosch-blue mr-1"></i> Adicionar Peça
+                            </button>
+                            <div class="text-lg font-bold text-bosch-blue">
+                                Total: <span id="valor-total-display">R$ 0,00</span>
+                            </div>
                         </div>
                     </div>
 
@@ -115,54 +150,56 @@
                         <textarea id="observacoes" rows="2" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none" placeholder="Ex: Desc 1parc 31,56 para 29/12/25"></textarea>
                     </div>
 
-                    <button type="submit" class="w-full bg-bosch-blue hover:bg-blue-900 text-white font-bold py-2 px-4 rounded transition shadow">
-                        <i class="fas fa-plus mr-2"></i> Registrar Devolução
+                    <button type="submit" class="w-full bg-bosch-blue hover:bg-blue-900 text-white font-bold py-3 px-4 rounded transition shadow text-lg">
+                        <i class="fas fa-save mr-2"></i> Registrar Processo
                     </button>
                 </form>
             </div>
+        </div>
 
-            <!-- COLUNA DIREITA: TABELA DE ACOMPANHAMENTO -->
-            <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md border-t-4 border-gray-400">
-                <div class="flex justify-between items-center mb-4 border-b pb-2">
-                    <h2 class="text-lg font-bold text-gray-800">Acompanhamento do Processo</h2>
-                    <div class="text-sm">
-                        <span class="inline-block w-3 h-3 bg-yellow-400 rounded-full mr-1"></span> Pendente
-                        <span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1 ml-3"></span> Concluído
-                    </div>
+        <!-- ÁREA DA TABELA: ACOMPANHAMENTO -->
+        <div class="bg-white p-6 rounded-lg shadow-md border-t-4 border-gray-400">
+            <div class="flex flex-col md:flex-row justify-between md:items-center mb-4 border-b pb-2">
+                <h2 class="text-lg font-bold text-gray-800 mb-2 md:mb-0"><i class="fas fa-list-check mr-2"></i>Acompanhamento</h2>
+                <div class="text-sm flex flex-wrap items-center gap-3">
+                    <div><span class="inline-block w-3 h-3 bg-yellow-400 rounded-full mr-1"></span> Pendente</div>
+                    <div><span class="inline-block w-3 h-3 bg-red-500 rounded-full mr-1 animate-pulse"></span> +20 Dias (Atraso)</div>
+                    <div><span class="inline-block w-3 h-3 bg-green-500 rounded-full mr-1"></span> Concluído</div>
                 </div>
+            </div>
 
-                <div class="overflow-x-auto">
-                    <table class="min-w-full bg-white text-sm">
-                        <thead class="bg-gray-100 text-gray-600">
-                            <tr>
-                                <th class="py-2 px-3 text-left">Data</th>
-                                <th class="py-2 px-3 text-left">Fornecedor</th>
-                                <th class="py-2 px-3 text-left">NF Compra ➔ Devol.</th>
-                                <th class="py-2 px-3 text-left">Produto</th>
-                                <th class="py-2 px-3 text-right">Valor</th>
-                                <th class="py-2 px-3 text-center">Status</th>
-                                <th class="py-2 px-3 text-center">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabela-corpo" class="divide-y divide-gray-200">
-                            <!-- Os dados serão inseridos aqui pelo JavaScript -->
-                        </tbody>
-                    </table>
-                    
-                    <div id="empty-state" class="text-center py-10 text-gray-500 hidden">
-                        <i class="fas fa-clipboard-list text-4xl mb-3 text-gray-300"></i>
-                        <p>Nenhuma devolução registrada no momento.</p>
-                    </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white text-sm">
+                    <thead class="bg-gray-100 text-gray-600">
+                        <tr>
+                            <th class="py-2 px-3 text-left">Data</th>
+                            <th class="py-2 px-3 text-left">Fornecedor / Tipo</th>
+                            <th class="py-2 px-3 text-left">NF Compra ➔ NF Dev/Gar</th>
+                            <th class="py-2 px-3 text-left">Produtos</th>
+                            <th class="py-2 px-3 text-right">Valor Total</th>
+                            <th class="py-2 px-3 text-center">Status</th>
+                            <th class="py-2 px-3 text-center">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-corpo" class="divide-y divide-gray-200">
+                        <!-- Os dados serão inseridos aqui pelo JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div id="empty-state" class="text-center py-10 text-gray-500 hidden">
+                    <i class="fas fa-clipboard-list text-4xl mb-3 text-gray-300"></i>
+                    <p>Nenhum processo registrado no momento.</p>
                 </div>
             </div>
         </div>
     </main>
 
     <!-- Importação do Firebase (Versão Modular v11) -->
+    <!-- Importação do Firebase (Versão Modular v11) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        // Importando Auth para o Login
-        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // Importando Auth para o Login (Agora com funções de persistência)
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         // Importando Realtime Database (em vez do Firestore)
         import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
@@ -212,6 +249,7 @@
             e.preventDefault();
             const email = document.getElementById('login-email').value;
             const senha = document.getElementById('login-senha').value;
+            const lembrarSenha = document.getElementById('lembrar-senha').checked;
             const btnSubmit = formLogin.querySelector('button');
             
             btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
@@ -219,6 +257,10 @@
             loginError.classList.add('hidden');
 
             try {
+                // Configura a persistência baseada na escolha do usuário (Lembrar senha)
+                const tipoPersistencia = lembrarSenha ? browserLocalPersistence : browserSessionPersistence;
+                await setPersistence(auth, tipoPersistencia);
+
                 await signInWithEmailAndPassword(auth, email, senha);
                 // O onAuthStateChanged vai capturar o sucesso
             } catch (error) {
@@ -278,10 +320,87 @@
         // Pasta principal no banco de dados onde salvaremos tudo
         const dbPath = 'devolucoes';
 
-        // FUNÇÃO A: SALVAR NOVA DEVOLUÇÃO
+        // ==========================================
+        // LÓGICA DO FORMULÁRIO (MINIMIZAR E MULTI-PEÇAS)
+        // ==========================================
+        
+        const formContainer = document.getElementById('form-container');
+        const toggleFormIcon = document.getElementById('toggle-form-icon');
+        
+        // Alternar visualização do formulário
+        document.getElementById('toggle-form-btn').addEventListener('click', () => {
+            formContainer.classList.toggle('hidden');
+            toggleFormIcon.classList.toggle('rotate-180');
+        });
+
+        const listaPecas = document.getElementById('lista-pecas');
+        const btnAddPeca = document.getElementById('btn-add-peca');
+        const valorTotalDisplay = document.getElementById('valor-total-display');
+
+        // Função para somar todas as peças da lista
+        const calcularTotal = () => {
+            let total = 0;
+            document.querySelectorAll('.peca-item').forEach(row => {
+                const qtd = parseInt(row.querySelector('.qtd').value) || 0;
+                const vunit = parseFloat(row.querySelector('.vunit').value) || 0;
+                total += (qtd * vunit);
+            });
+            valorTotalDisplay.textContent = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            return total;
+        };
+
+        // Recalcular total sempre que digitar
+        listaPecas.addEventListener('input', calcularTotal);
+
+        // Adicionar nova linha de peça
+        btnAddPeca.addEventListener('click', () => {
+            const div = document.createElement('div');
+            div.className = "grid grid-cols-12 gap-2 peca-item items-center mt-2 pt-2 border-t border-gray-200 border-dashed";
+            div.innerHTML = `
+                <div class="col-span-12 md:col-span-6">
+                    <input type="text" placeholder="Descrição do Produto" required class="desc w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="col-span-4 md:col-span-2">
+                    <input type="number" placeholder="Qtd" min="1" value="1" required class="qtd w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="col-span-6 md:col-span-3">
+                    <input type="number" placeholder="V. Unit (R$)" step="0.01" required class="vunit w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none">
+                </div>
+                <div class="col-span-2 md:col-span-1 text-center">
+                    <button type="button" class="text-red-500 hover:text-red-700 p-1 btn-remover" title="Remover Peça"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            
+            // Lógica para o botão de lixeira apagar a linha e recalcular
+            div.querySelector('.btn-remover').addEventListener('click', () => {
+                div.remove();
+                calcularTotal();
+            });
+            
+            listaPecas.appendChild(div);
+        });
+
+        // FUNÇÃO A: SALVAR NOVA DEVOLUÇÃO / GARANTIA
         formDevolucao.addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!currentUser) return;
+
+            // Extrair array de peças preenchidas no formulário
+            const pecasArr = [];
+            document.querySelectorAll('.peca-item').forEach(row => {
+                pecasArr.push({
+                    descricao: row.querySelector('.desc').value,
+                    qtd: parseInt(row.querySelector('.qtd').value) || 1,
+                    vunit: parseFloat(row.querySelector('.vunit').value) || 0
+                });
+            });
+
+            const totalFinal = calcularTotal();
+            
+            if(pecasArr.length === 0) {
+                alert("Adicione pelo menos uma peça.");
+                return;
+            }
 
             const btnSubmit = formDevolucao.querySelector('button[type="submit"]');
             btnSubmit.disabled = true;
@@ -289,12 +408,13 @@
 
             try {
                 const novaDevolucao = {
+                    tipo_processo: document.getElementById('tipo_processo').value,
                     fornecedor: document.getElementById('fornecedor').value.toUpperCase(),
                     data_registro: document.getElementById('data_registro').value,
                     nf_compra: document.getElementById('nf_compra').value,
                     nf_devolucao: document.getElementById('nf_devolucao').value,
-                    produto: document.getElementById('produto').value,
-                    valor: parseFloat(document.getElementById('valor').value),
+                    pecas: pecasArr,       // Salva a lista inteira de peças
+                    valor: totalFinal,     // Salva o valor total calculado
                     observacoes: document.getElementById('observacoes').value,
                     status: 'pendente',
                     timestamp: new Date().toISOString()
@@ -307,12 +427,22 @@
                 formDevolucao.reset();
                 document.getElementById('data_registro').valueAsDate = new Date();
                 
+                // Reseta visualmente a lista de peças (deixando apenas o campo primário)
+                const primeiraLinha = listaPecas.firstElementChild;
+                listaPecas.innerHTML = '';
+                listaPecas.appendChild(primeiraLinha);
+                calcularTotal();
+
+                // Recolhe o formulário para facilitar visualização da tabela
+                formContainer.classList.add('hidden');
+                toggleFormIcon.classList.remove('rotate-180');
+                
             } catch (error) {
                 console.error("Erro ao salvar:", error);
                 alert("Erro ao salvar. Verifique se as regras do Realtime Database estão configuradas.");
             } finally {
                 btnSubmit.disabled = false;
-                btnSubmit.innerHTML = '<i class="fas fa-plus mr-2"></i> Registrar Devolução';
+                btnSubmit.innerHTML = '<i class="fas fa-save mr-2"></i> Registrar Processo';
             }
         });
 
@@ -334,8 +464,12 @@
                     });
                 });
 
-                // Ordena: mais recentes primeiro
-                devolucoes.sort((a, b) => new Date(b.data_registro) - new Date(a.data_registro));
+                // Ordena: 1º Pendentes ficam acima dos Concluídos. 2º Mais recentes primeiro.
+                devolucoes.sort((a, b) => {
+                    if (a.status === 'pendente' && b.status === 'concluido') return -1;
+                    if (a.status === 'concluido' && b.status === 'pendente') return 1;
+                    return new Date(b.data_registro) - new Date(a.data_registro);
+                });
 
                 renderizarTabela(devolucoes);
             }, (error) => {
@@ -383,36 +517,81 @@
             
             emptyState.classList.add('hidden');
 
+            // Preparar a data de hoje sem horas para cálculo exato de dias
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+
             devolucoes.forEach(item => {
                 const tr = document.createElement('tr');
-                tr.className = "hover:bg-gray-50 transition";
+                tr.className = "hover:bg-gray-50 transition border-b";
                 
-                // Formatação
+                // Formatação da Data
                 const [ano, mes, dia] = item.data_registro.split('-');
                 const dataFormatada = `${dia}/${mes}/${ano}`;
-                const valorFormatado = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                
+                // Formatação do Valor Total
+                const valorGeral = item.valor || 0;
+                const valorFormatado = valorGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
                 const isPendente = item.status === 'pendente';
-                const statusBadge = isPendente 
-                    ? `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded border border-yellow-300">Pendente</span>`
-                    : `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-300">Concluído</span>`;
+                
+                // Lógica do Alerta (+ de 20 dias)
+                const dataReg = new Date(item.data_registro);
+                dataReg.setHours(0, 0, 0, 0);
+                const diffTime = Math.abs(hoje - dataReg);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                
+                let alertaHtml = '';
+                if (isPendente && diffDays >= 20) {
+                    alertaHtml = `<div class="mt-2 text-xs font-bold text-red-700 bg-red-100 px-2 py-1 rounded border border-red-300 inline-block animate-pulse"><i class="fas fa-exclamation-triangle"></i> +20 Dias (${diffDays}d)</div>`;
+                }
 
-                const trClass = isPendente ? '' : 'opacity-60 bg-gray-50';
+                // Identificador visual de Devolução vs Garantia
+                const tipoProcesso = item.tipo_processo || 'Devolução';
+                const badgeTipo = tipoProcesso === 'Garantia' 
+                    ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">${tipoProcesso}</span>` 
+                    : `<span class="bg-blue-100 text-blue-800 border border-blue-300 text-[10px] font-bold px-1.5 py-0.5 rounded uppercase">${tipoProcesso}</span>`;
+
+                const statusBadge = isPendente 
+                    ? `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded border border-yellow-300 shadow-sm">Pendente</span>`
+                    : `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-300 shadow-sm">Concluído</span>`;
+
+                // Notas concluídas ficam ligeiramente mais opacas para destaque das pendentes
+                const trClass = isPendente ? 'bg-white' : 'opacity-70 bg-gray-50';
+
+                // Renderiza a lista de peças ou usa fallback antigo (retrocompatibilidade caso haja notas antigas)
+                let pecasHtml = '';
+                if (item.pecas && Array.isArray(item.pecas)) {
+                    pecasHtml = `<ul class="space-y-1 text-xs">`;
+                    item.pecas.forEach(p => {
+                        const vunitFormat = (p.vunit || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                        pecasHtml += `<li><b>${p.qtd}x</b> ${p.descricao} <span class="text-gray-500">(${vunitFormat})</span></li>`;
+                    });
+                    pecasHtml += `</ul>`;
+                } else {
+                    pecasHtml = `<div class="font-medium text-gray-800 text-xs">${item.produto || '-'}</div>`;
+                }
 
                 tr.innerHTML = `
-                    <td class="py-3 px-3 border-b whitespace-nowrap ${trClass}">${dataFormatada}</td>
-                    <td class="py-3 px-3 border-b font-semibold text-bosch-blue ${trClass}">${item.fornecedor}</td>
-                    <td class="py-3 px-3 border-b ${trClass}">
+                    <td class="py-3 px-3 align-top whitespace-nowrap ${trClass}">
+                        <div class="font-semibold text-gray-800">${dataFormatada}</div>
+                        ${alertaHtml}
+                    </td>
+                    <td class="py-3 px-3 align-top font-semibold text-bosch-blue ${trClass}">
+                        ${item.fornecedor}
+                        <div class="mt-1">${badgeTipo}</div>
+                    </td>
+                    <td class="py-3 px-3 align-top ${trClass}">
                         <span class="text-xs text-gray-500 block">C: ${item.nf_compra}</span>
                         <span class="font-bold text-gray-800">D: ${item.nf_devolucao}</span>
                     </td>
-                    <td class="py-3 px-3 border-b ${trClass}">
-                        <div class="font-medium text-gray-800">${item.produto}</div>
-                        ${item.observacoes ? `<div class="text-xs text-red-600 mt-1"><i class="fas fa-info-circle"></i> ${item.observacoes}</div>` : ''}
+                    <td class="py-3 px-3 align-top ${trClass}">
+                        ${pecasHtml}
+                        ${item.observacoes ? `<div class="text-[11px] text-red-600 mt-2 bg-red-50 p-1.5 rounded border border-red-100"><i class="fas fa-info-circle"></i> ${item.observacoes}</div>` : ''}
                     </td>
-                    <td class="py-3 px-3 border-b text-right font-bold text-gray-700 ${trClass}">${valorFormatado}</td>
-                    <td class="py-3 px-3 border-b text-center ${trClass}">${statusBadge}</td>
-                    <td class="py-3 px-3 border-b text-center">
+                    <td class="py-3 px-3 align-top text-right font-bold text-gray-800 text-base ${trClass}">${valorFormatado}</td>
+                    <td class="py-3 px-3 align-middle text-center ${trClass}">${statusBadge}</td>
+                    <td class="py-3 px-3 align-middle text-center ${trClass}">
                         <button onclick="alternarStatus('${item.id}', '${item.status}')" class="text-blue-600 hover:text-blue-900 mx-1 p-1" title="Marcar como Concluído/Pendente">
                             <i class="fas ${isPendente ? 'fa-check-circle' : 'fa-undo'} text-lg"></i>
                         </button>
