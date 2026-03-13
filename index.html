@@ -4,12 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chevron Bosch Car Service - Controle de Devoluções</title>
-    <!-- Usamos o Tailwind CSS para deixar o sistema bonito sem precisar de arquivos extras -->
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Ícones para os botões -->
+    <!-- Ícones FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Cores inspiradas no universo automotivo / Bosch */
         .bg-bosch-blue { background-color: #002B49; }
         .text-bosch-blue { color: #002B49; }
         .bg-bosch-red { background-color: #E20015; }
@@ -24,6 +23,36 @@
         <p class="text-gray-600 font-semibold text-lg">Iniciando sistema Chevron Bosch...</p>
     </div>
 
+    <!-- TELA DE LOGIN -->
+    <div id="login-screen" class="fixed inset-0 bg-bosch-blue flex flex-col items-center justify-center z-40 hidden">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-md border-t-8 border-bosch-red">
+            <div class="text-center mb-6">
+                <i class="fas fa-car-wrench text-5xl text-bosch-blue mb-2"></i>
+                <h2 class="text-2xl font-bold text-gray-800">Acesso Restrito</h2>
+                <p class="text-gray-500 text-sm">Controle de Devoluções</p>
+            </div>
+            
+            <form id="form-login" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">E-mail</label>
+                    <!-- NOTA: Para maior segurança no futuro, remova o value="autochevron@hotmail.com" -->
+                    <input type="email" id="login-email" value="autochevron@hotmail.com" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Senha</label>
+                    <!-- NOTA: Para maior segurança no futuro, remova o value="Chevrolat1" -->
+                    <input type="password" id="login-senha" value="Chevrolat1" required class="w-full p-2 border rounded focus:ring-2 focus:ring-bosch-blue outline-none">
+                </div>
+                
+                <p id="login-error" class="text-red-500 text-sm hidden font-semibold text-center"></p>
+                
+                <button type="submit" class="w-full bg-bosch-blue hover:bg-blue-900 text-white font-bold py-3 px-4 rounded transition shadow-lg">
+                    Entrar no Sistema
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- CABEÇALHO DO SISTEMA -->
     <nav class="bg-bosch-blue text-white shadow-md p-4 hidden" id="main-nav">
         <div class="max-w-7xl mx-auto flex justify-between items-center">
@@ -32,8 +61,8 @@
                 <h1 class="text-xl font-bold">Controle de Devoluções - Chevron Bosch</h1>
             </div>
             <div class="flex items-center space-x-4">
-                <span id="user-info" class="text-sm opacity-80"></span>
-                <button id="btn-logout" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm transition hidden">Sair</button>
+                <span id="user-info" class="text-sm opacity-80 hidden sm:block"></span>
+                <button id="btn-logout" class="bg-bosch-red hover:bg-red-700 px-4 py-2 rounded text-sm font-bold transition shadow">Sair</button>
             </div>
         </div>
     </nav>
@@ -48,7 +77,6 @@
                 <h2 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2">Nova Devolução</h2>
                 
                 <form id="form-devolucao" class="space-y-4">
-                    <!-- Fornecedor e Data -->
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">Fornecedor (Ex: Fortlub)</label>
@@ -60,7 +88,6 @@
                         </div>
                     </div>
 
-                    <!-- Notas Fiscais -->
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1">NF Compra</label>
@@ -72,7 +99,6 @@
                         </div>
                     </div>
 
-                    <!-- Produto e Valor -->
                     <div class="grid grid-cols-3 gap-4">
                         <div class="col-span-2">
                             <label class="block text-xs font-bold text-gray-700 mb-1">Produto (Descrição)</label>
@@ -84,13 +110,12 @@
                         </div>
                     </div>
 
-                    <!-- Observações (Boletos) -->
                     <div>
                         <label class="block text-xs font-bold text-gray-700 mb-1">Observações (Boletos / Descontos previstos)</label>
                         <textarea id="observacoes" rows="2" class="w-full p-2 border rounded focus:ring-2 focus:ring-blue-400 outline-none" placeholder="Ex: Desc 1parc 31,56 para 29/12/25"></textarea>
                     </div>
 
-                    <button type="submit" class="w-full bg-bosch-blue hover:bg-blue-900 text-white font-bold py-2 px-4 rounded transition">
+                    <button type="submit" class="w-full bg-bosch-blue hover:bg-blue-900 text-white font-bold py-2 px-4 rounded transition shadow">
                         <i class="fas fa-plus mr-2"></i> Registrar Devolução
                     </button>
                 </form>
@@ -136,88 +161,126 @@
     <!-- Importação do Firebase (Versão Modular v11) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // Importando Auth para o Login
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        // Importando Realtime Database (em vez do Firestore)
+        import { getDatabase, ref, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
         // ==========================================
-        // 1. CONFIGURAÇÃO DO FIREBASE (MAGIA NOS BASTIDORES)
+        // 1. CONFIGURAÇÃO REAL DO FIREBASE
         // ==========================================
-        // No ambiente Canvas, usamos variáveis globais. 
-        // No seu GitHub Pages, você colará a configuração real do seu Firebase aqui.
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
-            // Suas chaves irão aqui no futuro
+        const firebaseConfig = {
+            apiKey: "AIzaSyDd9KQnpG8IJ4ye5HpjGMI43TTF6STSva8",
+            authDomain: "controle-nf-chevron.firebaseapp.com",
+            databaseURL: "https://controle-nf-chevron-default-rtdb.firebaseio.com",
+            projectId: "controle-nf-chevron",
+            storageBucket: "controle-nf-chevron.firebasestorage.app",
+            messagingSenderId: "874411857819",
+            appId: "1:874411857819:web:c33e634ad1c7818af5f33e"
         };
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'chevron-bosch-app';
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
-        const db = getFirestore(app);
+        const db = getDatabase(app); // Usando Realtime Database
 
-        // Referências do DOM (Elementos HTML)
+        // Referências do DOM
         const loadingScreen = document.getElementById('loading-screen');
+        const loginScreen = document.getElementById('login-screen');
         const mainNav = document.getElementById('main-nav');
         const appContent = document.getElementById('app-content');
+        
+        const formLogin = document.getElementById('form-login');
+        const loginError = document.getElementById('login-error');
+        const btnLogout = document.getElementById('btn-logout');
+        const userInfo = document.getElementById('user-info');
+        
         const formDevolucao = document.getElementById('form-devolucao');
         const tabelaCorpo = document.getElementById('tabela-corpo');
         const emptyState = document.getElementById('empty-state');
-        const userInfo = document.getElementById('user-info');
         
         let currentUser = null;
-        let unsubscribeSnapshot = null; // Para parar de ouvir o banco quando sair
 
         // Ajusta a data do formulário para o dia de hoje por padrão
         document.getElementById('data_registro').valueAsDate = new Date();
 
         // ==========================================
-        // 2. SISTEMA DE AUTENTICAÇÃO (LOGIN)
+        // 2. SISTEMA DE AUTENTICAÇÃO (LOGIN / LOGOUT)
         // ==========================================
-        const iniciarAuth = async () => {
-            try {
-                // Aqui estamos fazendo o login automático no ambiente de teste.
-                // Na sua versão final, podemos criar uma tela de e-mail e senha.
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-            } catch (error) {
-                console.error("Erro na autenticação:", error);
-                alert("Erro ao conectar com o banco de dados.");
-            }
-        };
 
-        // Escuta as mudanças de usuário (se logou ou deslogou)
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                currentUser = user;
-                userInfo.textContent = `Operador ID: ${user.uid.substring(0, 5)}...`;
-                
-                // Esconde loading, mostra o app
-                loadingScreen.classList.add('hidden');
-                mainNav.classList.remove('hidden');
-                appContent.classList.remove('hidden');
-                
-                // Carrega os dados do banco
-                carregarDevolucoes();
-            } else {
-                currentUser = null;
-                if (unsubscribeSnapshot) unsubscribeSnapshot();
+        // Fazer Login
+        formLogin.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const senha = document.getElementById('login-senha').value;
+            const btnSubmit = formLogin.querySelector('button');
+            
+            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Entrando...';
+            btnSubmit.disabled = true;
+            loginError.classList.add('hidden');
+
+            try {
+                await signInWithEmailAndPassword(auth, email, senha);
+                // O onAuthStateChanged vai capturar o sucesso
+            } catch (error) {
+                console.error("Erro no login:", error);
+                loginError.textContent = "Erro: E-mail ou senha incorretos.";
+                loginError.classList.remove('hidden');
+                btnSubmit.innerHTML = 'Entrar no Sistema';
+                btnSubmit.disabled = false;
             }
         });
 
-        iniciarAuth();
+        // Fazer Logout (Sair)
+        btnLogout.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+            } catch (error) {
+                console.error("Erro ao sair:", error);
+            }
+        });
+
+        // Escuta as mudanças de estado (Logado vs Deslogado)
+        onAuthStateChanged(auth, (user) => {
+            loadingScreen.classList.add('hidden'); // Esconde tela de loading inicial
+
+            if (user) {
+                // Utilizador Logado
+                currentUser = user;
+                userInfo.textContent = `Logado como: ${user.email}`;
+                
+                // Troca as telas
+                loginScreen.classList.add('hidden');
+                mainNav.classList.remove('hidden');
+                appContent.classList.remove('hidden');
+                
+                // Inicia o carregamento dos dados do banco
+                carregarDevolucoes();
+            } else {
+                // Utilizador Deslogado
+                currentUser = null;
+                
+                // Mostra login, esconde app
+                loginScreen.classList.remove('hidden');
+                mainNav.classList.add('hidden');
+                appContent.classList.add('hidden');
+                
+                // Restaura botão de login
+                const btnSubmit = formLogin.querySelector('button');
+                btnSubmit.innerHTML = 'Entrar no Sistema';
+                btnSubmit.disabled = false;
+            }
+        });
 
         // ==========================================
-        // 3. COMUNICAÇÃO COM BANCO DE DADOS (FIRESTORE)
+        // 3. COMUNICAÇÃO COM REALTIME DATABASE
         // ==========================================
         
-        // Caminho seguro para salvar os dados da empresa (Regra obrigatória)
-        const getCollectionPath = () => collection(db, 'artifacts', appId, 'public', 'data', 'devolucoes');
+        // Pasta principal no banco de dados onde salvaremos tudo
+        const dbPath = 'devolucoes';
 
         // FUNÇÃO A: SALVAR NOVA DEVOLUÇÃO
         formDevolucao.addEventListener('submit', async (e) => {
-            e.preventDefault(); // Impede a página de recarregar
-            
+            e.preventDefault();
             if (!currentUser) return;
 
             const btnSubmit = formDevolucao.querySelector('button[type="submit"]');
@@ -225,7 +288,6 @@
             btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Salvando...';
 
             try {
-                // Monta o "pacote" de dados que vai para a nuvem
                 const novaDevolucao = {
                     fornecedor: document.getElementById('fornecedor').value.toUpperCase(),
                     data_registro: document.getElementById('data_registro').value,
@@ -234,19 +296,20 @@
                     produto: document.getElementById('produto').value,
                     valor: parseFloat(document.getElementById('valor').value),
                     observacoes: document.getElementById('observacoes').value,
-                    status: 'pendente', // Todas começam como pendente (esperando o crédito)
+                    status: 'pendente',
                     timestamp: new Date().toISOString()
                 };
 
-                // Envia para o Firebase
-                await addDoc(getCollectionPath(), novaDevolucao);
+                // Push gera um ID único automático no Realtime Database
+                const devolucoesRef = ref(db, dbPath);
+                await push(devolucoesRef, novaDevolucao);
                 
-                // Limpa o formulário (menos a data)
                 formDevolucao.reset();
                 document.getElementById('data_registro').valueAsDate = new Date();
                 
             } catch (error) {
                 console.error("Erro ao salvar:", error);
+                alert("Erro ao salvar. Verifique se as regras do Realtime Database estão configuradas.");
             } finally {
                 btnSubmit.disabled = false;
                 btnSubmit.innerHTML = '<i class="fas fa-plus mr-2"></i> Registrar Devolução';
@@ -257,16 +320,21 @@
         const carregarDevolucoes = () => {
             if (!currentUser) return;
 
-            // onSnapshot é a mágica do "Realtime". Ele escuta as mudanças!
-            unsubscribeSnapshot = onSnapshot(getCollectionPath(), (snapshot) => {
+            const devolucoesRef = ref(db, dbPath);
+            
+            // onValue escuta o Realtime Database constantemente
+            onValue(devolucoesRef, (snapshot) => {
                 const devolucoes = [];
                 
-                // Pega todos os documentos do banco
-                snapshot.forEach((doc) => {
-                    devolucoes.push({ id: doc.id, ...doc.data() });
+                // Lê cada item retornado
+                snapshot.forEach((childSnapshot) => {
+                    devolucoes.push({
+                        id: childSnapshot.key, // O ID único gerado pelo push()
+                        ...childSnapshot.val() // Os dados
+                    });
                 });
 
-                // Ordena no navegador: mais recentes primeiro
+                // Ordena: mais recentes primeiro
                 devolucoes.sort((a, b) => new Date(b.data_registro) - new Date(a.data_registro));
 
                 renderizarTabela(devolucoes);
@@ -275,29 +343,30 @@
             });
         };
 
-        // FUNÇÃO C: ATUALIZAR STATUS (Marcar como Crédito Recebido)
+        // FUNÇÃO C: ATUALIZAR STATUS
         window.alternarStatus = async (id, statusAtual) => {
             if (!currentUser) return;
-            
             const novoStatus = statusAtual === 'pendente' ? 'concluido' : 'pendente';
-            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'devolucoes', id);
             
             try {
-                await updateDoc(docRef, { status: novoStatus });
+                const itemRef = ref(db, `${dbPath}/${id}`);
+                await update(itemRef, { status: novoStatus });
             } catch (error) {
                 console.error("Erro ao atualizar status:", error);
             }
         };
 
-        // FUNÇÃO D: DELETAR REGISTRO (Se digitou errado)
+        // FUNÇÃO D: DELETAR REGISTRO
         window.deletarRegistro = async (id) => {
             if (!currentUser) return;
-            // No Canvas não usamos confirm(), mas no seu app final você pode usar
-            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'devolucoes', id);
-            try {
-                await deleteDoc(docRef);
-            } catch (error) {
-                console.error("Erro ao deletar:", error);
+            
+            if(confirm("Tem certeza que deseja apagar este registro?")) {
+                try {
+                    const itemRef = ref(db, `${dbPath}/${id}`);
+                    await remove(itemRef);
+                } catch (error) {
+                    console.error("Erro ao deletar:", error);
+                }
             }
         };
 
@@ -318,20 +387,17 @@
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-gray-50 transition";
                 
-                // Formata data de AAAA-MM-DD para DD/MM/AAAA
+                // Formatação
                 const [ano, mes, dia] = item.data_registro.split('-');
                 const dataFormatada = `${dia}/${mes}/${ano}`;
-                
-                // Formata valor para Moeda Brasileira
                 const valorFormatado = item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
-                // Lógica visual do status
                 const isPendente = item.status === 'pendente';
                 const statusBadge = isPendente 
                     ? `<span class="bg-yellow-100 text-yellow-800 text-xs font-medium px-2.5 py-0.5 rounded border border-yellow-300">Pendente</span>`
                     : `<span class="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded border border-green-300">Concluído</span>`;
 
-                const trClass = isPendente ? '' : 'opacity-60 bg-gray-50'; // Deixa mais apagadinho se já concluiu
+                const trClass = isPendente ? '' : 'opacity-60 bg-gray-50';
 
                 tr.innerHTML = `
                     <td class="py-3 px-3 border-b whitespace-nowrap ${trClass}">${dataFormatada}</td>
